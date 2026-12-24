@@ -464,6 +464,14 @@ img[src$="logo.webp"]{object-fit:contain}
   box.addEventListener('click',function(e){var v=e.target.getAttribute&&e.target.getAttribute('data-ck');if(v)set(v)});
   d.getElementById('ckopen').addEventListener('click',function(){box.hidden=false;box.querySelector('[data-ck=granted]').focus()});
   if(choice==='granted')analytics();else if(choice!=='denied')box.hidden=false;
+  /* GA4 key events: clicks through to the channels (click_youtube, click_twitch), only while consent is granted */
+  function out(e){
+    if(e.type==='auxclick'&&e.button!==1)return; /* middle click opens a tab too; right click does not */
+    var a=e.target.closest&&e.target.closest('a[href]'),m=a&&/(^|\.)(youtube|twitch)\.(com|tv)$/.exec(a.hostname),ok=null;
+    try{ok=localStorage.getItem(KEY)}catch(x){}
+    if(m&&loaded&&ok==='granted')gtag('event','click_'+m[2],{link_url:a.href});
+  }
+  d.addEventListener('click',out);d.addEventListener('auxclick',out);
 })();
 </script>
 
